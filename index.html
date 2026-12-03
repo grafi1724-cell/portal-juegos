@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portal de juegos</title>
+<meta name="theme-color" content="#0e1024">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Juegos">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+/* Dirección: portal nocturno y silencioso. Fondo azul noche, tarjetas blancas, un color de acento por perfil. */
+:root { --bg:#0e1024; --bg2:#15183a; --ink:#f4f2ff; --muted:#aeb0d6; --card:#fff; --cardInk:#1b1e45; --soft:#5b5e8c; --line:#363a78; --ac:#ff8a3d; color-scheme:dark; --font:ui-rounded, "Nunito", "Trebuchet MS", system-ui, -apple-system, "Segoe UI", sans-serif; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { margin:0; min-height:100%; overflow-x:hidden; }
+body { font-family:var(--font); color:var(--ink); background:var(--bg); background-image:radial-gradient(circle at 10% 6%, color-mix(in srgb, var(--ac) 16%, transparent), transparent 40%), radial-gradient(circle at 94% 100%, rgba(53,214,208,.14), transparent 40%), linear-gradient(var(--bg), var(--bg2)); background-attachment:fixed; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+button { font:inherit; cursor:pointer; touch-action:manipulation; }
+button:focus-visible, a:focus-visible { outline:3px solid #ffd166; outline-offset:3px; }
+.wrap { width:100%; max-width:980px; margin:0 auto; padding:28px 20px 24px; flex:1; display:flex; flex-direction:column; }
+h1 { font-size:clamp(28px, 5vw, 40px); margin:0; font-weight:800; letter-spacing:-.01em; text-wrap:balance; }
+.sub { margin:6px 0 0; color:var(--muted); font-size:17px; }
+.top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; min-height:48px; }
+.link { background:none; border:2px solid var(--line); color:var(--ink); border-radius:999px; padding:8px 16px; font-weight:800; font-size:15px; }
+.link:hover { border-color:var(--ac); }
+/* perfiles */
+.profiles { margin-top:32px; display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px; }
+.prof { background:var(--card); color:var(--cardInk); border:0; border-radius:28px; padding:28px 18px 24px; display:flex; flex-direction:column; align-items:center; gap:16px; box-shadow:0 8px 0 rgba(0,0,0,.3); transition:transform .15s; }
+.prof:hover { transform:translateY(-4px); } .prof:active { transform:translateY(1px); }
+.badge { width:116px; height:116px; border-radius:50%; display:grid; place-items:center; font-size:60px; background:color-mix(in srgb, var(--pc) 22%, #fff); border:5px solid var(--pc); position:relative; line-height:1; }
+.badge small { position:absolute; top:-10px; right:-4px; font-size:34px; }
+.badge.pic { overflow:visible; } .badge.pic img { width:100%; height:100%; object-fit:cover; object-position:50% 12%; border-radius:50%; display:block; } .badge.pic { background:color-mix(in srgb, var(--pc) 35%, #fff); }
+.prof b { font-size:22px; font-weight:800; text-align:center; text-wrap:balance; }
+/* juegos */
+.hello { display:flex; align-items:center; gap:16px; min-width:0; flex:1 1 280px; } .hello h1 { font-size:clamp(24px, 6vw, 36px); overflow-wrap:anywhere; }
+.hello .badge { width:72px; height:72px; font-size:38px; border-width:4px; } .hello .badge small { font-size:22px; top:-8px; right:-6px; }
+.games { margin-top:30px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:18px; }
+.game { background:var(--card); color:var(--cardInk); text-decoration:none; border-radius:24px; padding:24px 16px 20px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; box-shadow:0 7px 0 rgba(0,0,0,.3); border:4px solid #fff; transition:transform .15s; min-height:190px; justify-content:flex-start; }
+.game:hover { transform:translateY(-4px); border-color:var(--ac); } .game:active { transform:translateY(1px); }
+.game .ic { font-size:54px; line-height:1; } .game b { font-size:19px; font-weight:800; } .game span { font-size:14px; color:var(--soft); font-weight:700; }
+.foot { margin-top:auto; padding-top:34px; display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center; justify-content:space-between; color:var(--muted); font-size:15px; }
+.off { display:inline-flex; align-items:center; gap:8px; font-weight:800; } .off i { width:10px; height:10px; border-radius:50%; background:#6b6e9c; display:inline-block; } .off.ok i { background:#43d98b; } .off.ok { color:#c9f3dc; }
+.hidden { display:none !important; }
+/* ayuda de instalación */
+.ov { position:fixed; inset:0; background:rgba(5,6,18,.78); display:grid; place-items:center; padding:20px; z-index:20; }
+.dlg { background:var(--card); color:var(--cardInk); border-radius:24px; max-width:520px; width:100%; padding:24px; max-height:88vh; overflow:auto; }
+.dlg h2 { margin:0 0 6px; font-size:24px; } .dlg p { margin:6px 0; color:var(--soft); }
+.step { background:#f3f4fc; border-radius:16px; padding:12px 14px; margin:10px 0; } .step.me { outline:3px solid var(--ac); background:#fff8ec; } .step b { display:block; margin-bottom:2px; }
+.dlg .go { margin-top:14px; width:100%; background:var(--cardInk); color:#fff; border:0; border-radius:16px; padding:14px; font-weight:800; font-size:17px; }
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="pick">
+    <div class="top"><span></span><span></span></div>
+    <h1>¿Quién va a jugar?</h1>
+    <p class="sub">Elige tu perfil.</p>
+    <div class="profiles" id="profiles"></div>
+  </section>
+  <section id="menu" class="hidden">
+    <div class="top"><div class="hello"><div class="badge" id="mb"></div><div><h1 id="mh"></h1><p class="sub">Elige un juego.</p></div></div><button class="link" id="switch">Cambiar de perfil</button></div>
+    <nav class="games" id="games" aria-label="Juegos"></nav>
+  </section>
+  <footer class="foot"><span class="off" id="off"><i></i><span id="offt">Preparando para usar sin internet…</span></span><button class="link" id="inst">📲 Instalar en este aparato</button></footer>
+</div>
+<div class="ov hidden" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovt">
+  <div class="dlg"><h2 id="ovt">Instalar el portal</h2><p>Así queda con su propio icono y funciona sin internet, ideal para el carro.</p>
+    <div class="step" id="s-ios"><b>iPhone o iPad (Safari)</b>Toca el botón Compartir ⬆️ y luego "Agregar a pantalla de inicio".</div>
+    <div class="step" id="s-and"><b>Android (Chrome)</b>Toca el menú ⋮ y luego "Instalar app" o "Agregar a pantalla principal".</div>
+    <div class="step" id="s-pc"><b>Computadora (Chrome o Edge)</b>Toca el icono de instalar que aparece al final de la barra de direcciones.</div>
+    <p>Abre el portal una vez con internet y espera a que diga "Listo para usar sin internet".</p>
+    <button class="go" id="ovx">Entendido</button></div>
+</div>
+<script>
+const PROFILES = [
+  { id:'futbolin', name:'Futbolín', icon:'⚽', color:'#43d98b', avatar:'avatars/futbolin.webp' },
+  { id:'miagi', name:'Señor Miagi', icon:'🥋', color:'#ff5d73' },
+  { id:'princesa', name:'Princesa Investigadora', icon:'🔍', badge:'👑', color:'#9b8cff' }
+];
+const GAMES = [
+  { file:'games/guatemala.html', icon:'🌋', name:'Guatemala', sub:'Historia, sociales y geografía', hide:['futbolin'] },
+  { file:'games/numeros.html', icon:'🔢', name:'Números mayas y romanos', sub:'Del 1 al 3,999', hide:['futbolin'] },
+  { file:'games/lectura.html', icon:'📖', name:'Lectura', sub:'La liebre y la tortuga', hide:['futbolin'] },
+  { file:'games/english.html', icon:'🇬🇧', name:'Taller de lectura', sub:'Read and Learn · lee en inglés' },
+  { file:'games/maquina-tiempo.html', icon:'⏳', name:'Máquina del tiempo de América', sub:'Mapas, historia y vocabulario con audio', only:['futbolin'] }
+];
+const EXPECT = 13;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const badge = p => `<div class="badge${p.avatar ? ' pic' : ''}" style="--pc:${p.color}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}">` : p.icon}${p.badge ? `<small>${p.badge}</small>` : ''}</div>`;
+let cur = null;
+function setAccent(c) { document.documentElement.style.setProperty('--ac', c); }
+function showPick() { cur = null; setAccent('#ff8a3d'); $('pick').classList.remove('hidden'); $('menu').classList.add('hidden'); document.title = 'Portal de juegos'; }
+function showMenu(p) {
+  cur = p; try { localStorage.setItem('portal.current', p.name); localStorage.setItem('portal.profile', p.id); if (p.avatar) { localStorage.setItem('portal.avatar', p.avatar); localStorage.setItem('portal.mascotName', p.name); } else { localStorage.removeItem('portal.avatar'); localStorage.removeItem('portal.mascotName'); } } catch (e) {} setAccent(p.color);
+  $('mb').outerHTML = badge(p).replace('class="badge"', 'class="badge" id="mb"'); $('mh').textContent = '¡Hola, ' + p.name + '!';
+  $('games').innerHTML = GAMES.filter(g => (!g.only || g.only.includes(p.id)) && !(g.hide && g.hide.includes(p.id))).map(g => `<a class="game" href="${esc(g.file)}"><span class="ic">${g.icon}</span><b>${esc(g.name)}</b><span>${esc(g.sub)}</span></a>`).join('');
+  $('pick').classList.add('hidden'); $('menu').classList.remove('hidden'); document.title = p.name + ' · Portal de juegos'; window.scrollTo(0, 0);
+}
+$('profiles').innerHTML = PROFILES.map(p => `<button class="prof" data-id="${p.id}" style="--pc:${p.color}">${badge(p)}<b>${esc(p.name)}</b></button>`).join('');
+$('profiles').querySelectorAll('.prof').forEach(b => b.onclick = () => showMenu(PROFILES.find(p => p.id === b.dataset.id)));
+$('switch').onclick = showPick;
+/* instalación */
+let deferred = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+const ua = navigator.userAgent, isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), isAnd = /Android/.test(ua);
+$('inst').onclick = async () => { if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; return; } $('s-ios').classList.toggle('me', isIOS); $('s-and').classList.toggle('me', isAnd); $('s-pc').classList.toggle('me', !isIOS && !isAnd); $('ov').classList.remove('hidden'); $('ovx').focus(); };
+$('ovx').onclick = () => $('ov').classList.add('hidden'); $('ov').onclick = e => { if (e.target === $('ov')) $('ov').classList.add('hidden'); };
+if (window.matchMedia && matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('inst').classList.add('hidden');
+/* sin internet */
+function offState(ok, txt) { $('off').classList.toggle('ok', ok); $('offt').textContent = txt; }
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => { try { const ks = await caches.keys(), c = await caches.open(ks[0]), n = (await c.keys()).length; offState(n >= EXPECT, n >= EXPECT ? '✓ Listo para usar sin internet' : 'Guardando juegos…'); if (n < 9) setTimeout(async () => { const c2 = await caches.open(ks[0]); offState((await c2.keys()).length >= EXPECT, (await c2.keys()).length >= EXPECT ? '✓ Listo para usar sin internet' : 'Guardando juegos…'); }, 3000); } catch (e) { offState(false, 'Abre con internet una vez para guardar los juegos'); } }).catch(() => offState(false, 'Abre con internet una vez para guardar los juegos'));
+} else offState(false, location.protocol === 'file:' ? 'Abierto desde un archivo: ya funciona sin internet' : 'Este navegador no guarda para usar sin internet');
+</script>
+</body>
+</html>

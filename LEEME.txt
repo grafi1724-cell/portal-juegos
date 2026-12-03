@@ -1,0 +1,15 @@
+PORTAL DE JUEGOS - cómo publicarlo
+
+1) En GitHub, abre tu repositorio (público) y sube TODO el contenido de esta carpeta,
+   de modo que index.html quede en la raíz del repositorio, junto a las carpetas games e icons.
+2) En el repositorio: Settings > Pages > Source: "Deploy from a branch" > rama main > carpeta / (root) > Save.
+3) Abre el enlace de Pages en cada aparato (con internet) y espera a que diga
+   "Listo para usar sin internet".
+4) Instalar:
+   - iPhone/iPad (Safari): Compartir > Agregar a pantalla de inicio.
+   - Android (Chrome): menú ⋮ > Instalar app.
+   - Computadora (Chrome/Edge): icono de instalar en la barra de direcciones.
+
+Si cambias o agregas un juego, sube también sw.js con un número nuevo en VERSION
+(por ejemplo portal-v2) y agrega el archivo nuevo en la lista ASSETS.
+Los perfiles y los juegos se editan en index.html (listas PROFILES y GAMES).
